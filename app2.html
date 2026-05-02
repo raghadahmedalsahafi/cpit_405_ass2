@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Country Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <header class="site-header">
+        <div class="header-left">
+            <h1>Raghad Alsahafi</h1>
+            <h2>Country Explorer</h2>
+        </div>
+
+        <nav class="navbar">
+            <a href="index.html">Home</a>
+            <a href="schedule.html">Class Schedule</a>
+            <a href="myworks.html">My Works</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+    </header>
+
+   <div class="content-wrapper">
+
+    <aside class="app-sidebar">
+        <h3>About This App</h3>
+        <p>
+            Search and explore countries using the <strong>REST Countries API</strong>.
+        </p>
+        <p>
+            Data is fetched live from:
+            <br>
+            <a href="https://restcountries.com/" target="_blank">restcountries.com</a>
+        </p>
+
+        <h3>Portfolio Links</h3>
+        <a href="myworks.html">← My Works</a>
+        <a href="app1.html">View App 1</a>
+    </aside>
+
+    <main class="main-content">
+            <section>
+                <h2>Country Explorer</h2>
+                <p>Search for a country to view information using a public API.</p>
+
+                <div class="api-search">
+                    <input type="text" id="countryInput" placeholder="Enter country name...">
+                    <button onclick="searchCountry()">Search</button>
+                </div>
+
+                <p id="loadingMessage"></p>
+                <p id="errorMessage"></p>
+
+                <div id="countryResult" class="country-result"></div>
+            </section>
+        </main>
+
+    </div>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Raghad Alsahafi</p>
+    </footer>
+
+</div>
+
+<script>
+function searchCountry() {
+    const countryName = document.getElementById("countryInput").value.trim();
+    const resultDiv = document.getElementById("countryResult");
+    const loadingMessage = document.getElementById("loadingMessage");
+    const errorMessage = document.getElementById("errorMessage");
+
+    resultDiv.innerHTML = "";
+    errorMessage.textContent = "";
+
+    if (countryName === "") {
+        errorMessage.textContent = "Please enter a country name.";
+        return;
+    }
+
+    loadingMessage.textContent = "Loading...";
+
+    fetch("https://restcountries.com/v3.1/name/" + countryName)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Country not found");
+            }
+            return response.json();
+        })
+        .then(data => {
+    loadingMessage.textContent = "";
+
+    resultDiv.innerHTML = "";
+
+    data.forEach(country => {
+        const capital = country.capital ? country.capital[0] : "Not available";
+        const population = country.population.toLocaleString();
+        const region = country.region;
+        const flag = country.flags.png;
+
+        let languages = "Not available";
+        if (country.languages) {
+            languages = Object.values(country.languages).join(", ");
+        }
+
+        resultDiv.innerHTML += `
+            <div class="country-card">
+                <img src="${flag}" alt="Flag of ${country.name.common}">
+                <h3>${country.name.common}</h3>
+                <p>🏛 ${capital}</p>
+                <p>🌍 ${region}</p>
+                <p>👥 ${population}</p>
+                <p>🗣 ${languages}</p>
+            </div>
+        `;
+    });
+})
+        .catch(error => {
+            loadingMessage.textContent = "";
+            errorMessage.textContent = "No country found. Please try another name.";
+        });
+}
+</script>
+
+</body>
+</html>

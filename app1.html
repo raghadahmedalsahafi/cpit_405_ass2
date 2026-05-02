@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <header class="site-header">
+        <div class="header-left">
+            <h1>Raghad Alsahafi</h1>
+            <h2>To-Do List App</h2>
+        </div>
+
+        <nav class="navbar">
+            <a href="index.html">Home</a>
+            <a href="schedule.html">Class Schedule</a>
+            <a href="myworks.html">My Works</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+    </header>
+
+    <div class="content-wrapper">
+
+    <aside class="app-sidebar">
+        <h3>About This App</h3>
+        <p>
+            A simple To-Do List app built with HTML, CSS, and JavaScript.
+        </p>
+        <p>
+            Tasks are saved in your browser using <strong>localStorage</strong>,
+            so they will still be here when you come back.
+        </p>
+
+        <h3>Portfolio Links</h3>
+        <a href="myworks.html">← My Works</a>
+        <a href="app2.html">View App 2</a>
+    </aside>
+
+    <main class="main-content">
+        <section>
+            <h2>To-Do List</h2>
+
+            <div class="todo-container">
+
+                <div class="todo-input">
+                    <input type="text" id="taskInput" placeholder="Add a new task...">
+                    <button onclick="addTask()">Add</button>
+                </div>
+
+                <ul id="taskList"></ul>
+
+                <p id="taskCount"></p>
+
+                <button onclick="clearCompleted()" class="clear-btn">
+                    Clear completed
+                </button>
+
+            </div>
+        </section>
+    </main>
+
+</div>
+
+</section>
+        </main>
+
+    </div>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Raghad Alsahafi</p>
+    </footer>
+
+</div>
+
+<script>
+
+let tasks = [];
+
+window.onload = function() {
+    let saved = localStorage.getItem("tasks");
+
+    if (saved) {
+        tasks = JSON.parse(saved);
+        tasks.forEach(task => renderTask(task.text, task.done));
+    }
+
+    updateCount(); 
+};
+
+function addTask() {
+    let input = document.getElementById("taskInput");
+    let text = input.value;
+
+    if (text === "") return;
+
+    let task = {
+        text: text,
+        done: false
+    };
+
+    tasks.push(task);
+    saveTasks();
+    renderTask(task.text, task.done);
+
+    input.value = "";
+  
+updateCount(); 
+}
+
+function renderTask(text, done) {
+    let li = document.createElement("li");
+
+    let checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = done;
+
+    let span = document.createElement("span");
+    span.textContent = text;
+
+    if (done) {
+        span.style.textDecoration = "line-through";
+    }
+
+    checkbox.onchange = function() {
+        span.style.textDecoration = checkbox.checked ? "line-through" : "none";
+        updateTask(text, checkbox.checked);
+        updateCount(); 
+        li.classList.add("task-item");
+    };
+
+
+    let btn = document.createElement("button");
+    btn.textContent = "X";
+
+    btn.onclick = function() {
+        li.remove();
+        deleteTask(text);
+        updateCount(); 
+    };
+
+    li.appendChild(checkbox);
+    li.appendChild(span);
+    li.appendChild(btn);
+
+    document.getElementById("taskList").appendChild(li);
+}
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function deleteTask(text) {
+    tasks = tasks.filter(task => task.text !== text);
+    saveTasks();
+}
+
+function updateTask(text, done) {
+    let task = tasks.find(t => t.text === text);
+    if (task) {
+        task.done = done;
+        saveTasks();
+    }
+}
+
+
+function updateCount() {
+    let completed = tasks.filter(t => t.done).length;
+    document.getElementById("taskCount").textContent =
+        `${completed} of ${tasks.length} completed`;
+}
+
+function clearCompleted() {
+    tasks = tasks.filter(t => !t.done);
+    saveTasks();
+
+    document.getElementById("taskList").innerHTML = "";
+    tasks.forEach(t => renderTask(t.text, t.done));
+
+    updateCount();
+}
+
+
+
+</script>
+
+</body>
+</html>
